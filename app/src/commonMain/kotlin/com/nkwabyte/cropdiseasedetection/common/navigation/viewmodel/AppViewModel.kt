@@ -155,8 +155,12 @@ class AppViewModel(
      *  the device — call [downloadDetectionModel] first. */
     fun setSelectedDetectionModel(model: String) {
         if (!modelDownloads.isReady(model)) return
+        val changed = model != settingsManager.getDetectionModel()
         settingsManager.setDetectionModel(model)
         _appState.update { it.copy(selectedDetectionModel = model) }
+        // Each detector has its own calibrated default (RT-DETR-L 0.50, YOLO26n 0.10);
+        // switching models resets the slider to it, and the user may adjust it afterwards.
+        if (changed) setDetectionThreshold(DetectionModelCatalog.byId(model).defaultDetectionThreshold)
     }
 
     /** Downloads a model's weights and switches to it when the download finishes. */

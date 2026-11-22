@@ -48,6 +48,11 @@ data class DetectionModelSpec(
     val normalizedBoxes: Boolean,
     val applyNms: Boolean,
     val downloadUrl: String? = null,
+    /** Detection-confidence threshold applied when the user selects this model.
+     *  Held-out evaluation (paper, Table 1B): YOLO26n at 0.10 gives precision 0.365 /
+     *  recall 0.353 on the deployed path; RT-DETR-L at 0.10 gives precision 0.089, so
+     *  it defaults to 0.50 (precision 0.396 / recall 0.384). The user can still adjust it. */
+    val defaultDetectionThreshold: Float = 0.10f,
 ) {
     /** True when the weights are fetched after install instead of shipped in the app. */
     val requiresDownload: Boolean
@@ -104,6 +109,7 @@ object DetectionModelCatalog {
         letterbox = false,
         normalizedBoxes = true,
         applyNms = false,
+        defaultDetectionThreshold = 0.50f,
     )
 
     /** Too large to bundle — downloaded on demand. The decode fields below must
